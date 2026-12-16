@@ -1,0 +1,20 @@
+<div class="max-w-4xl mx-auto">
+    <div class="bg-white p-6 rounded shadow mb-6">
+        <h2 class="font-bold mb-4">Master Data Bahan</h2>
+        <form action="/admin/ingredients" method="POST" class="grid grid-cols-4 gap-2">
+            <input type="text" name="namaBahan" placeholder="Nama" class="border p-2 rounded" required>
+            <input type="text" name="satuan" placeholder="Satuan (gram/ml)" class="border p-2 rounded" required>
+            <input type="number" name="hargaPerSatuan" placeholder="Harga" class="border p-2 rounded" required>
+            <input type="number" name="kaloriPerSatuan" placeholder="Kalori" class="border p-2 rounded" required>
+            <button class="col-span-4 bg-blue-500 text-white py-2 rounded">Simpan Bahan</button>
+        </form>
+    </div>
+    <table class="w-full bg-white rounded shadow overflow-hidden">
+        <thead class="bg-gray-100"><tr><th class="p-2">Nama</th><th class="p-2">Satuan</th><th class="p-2">Harga</th><th class="p-2">Kalori</th></tr></thead>
+        <tbody>
+            <% ingredients.forEach(i => { %>
+                <tr class="border-t text-center"><td class="p-2"><%= i.namaBahan %></td><td class="p-2"><%= i.satuan %></td><td class="p-2"><%= i.hargaPerSatuan %></td><td class="p-2"><%= i.kaloriPerSatuan %></td></tr>
+            <% }) %>
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,72 @@
+<div class="space-y-6">
+  <div class="flex flex-wrap justify-between items-center gap-4">
+    <h1 class="text-3xl font-bold text-blue-900">History Budget & Pengeluaran</h1>
+  </div>
+
+  <!-- FILTER HISTORY BUDGET -->
+  <form method="GET" action="/user/history/budget" class="bg-white p-5 rounded-2xl shadow border border-slate-200 grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+    <div>
+      <label class="block text-sm font-semibold mb-1">Dari Tanggal</label>
+      <input type="date" name="startDate" value="<%= filters.startDate || '' %>" class="w-full border rounded-lg px-3 py-2">
+    </div>
+    <div>
+      <label class="block text-sm font-semibold mb-1">Sampai Tanggal</label>
+      <input type="date" name="endDate" value="<%= filters.endDate || '' %>" class="w-full border rounded-lg px-3 py-2">
+    </div>
+    <div>
+      <label class="block text-sm font-semibold mb-1">Status Anggaran</label>
+      <select name="overbudgetOnly" class="w-full border rounded-lg px-3 py-2 bg-white">
+        <option value="">Semua Transaksi</option>
+        <option value="1" <%= filters.overbudgetOnly === '1' ? 'selected' : '' %>>Hanya Overbudget</option>
+      </select>
+    </div>
+    <div class="flex gap-2">
+      <button type="submit" class="bg-emerald-600 text-white font-bold px-5 py-2 rounded-lg w-full">Filter</button>
+      <a href="/user/history/budget" class="bg-slate-200 px-4 py-2 rounded-lg font-semibold">Reset</a>
+    </div>
+  </form>
+
+  <% const dates = Object.keys(groupedByDate); %>
+  <% if (dates.length === 0) { %>
+    <div class="bg-white p-8 rounded-2xl shadow border text-center text-slate-500">
+      Belum ada riwayat pengeluaran untuk periode ini.
+    </div>
+  <% } %>
+
+  <% dates.forEach(date => { const group = groupedByDate[date]; %>
+    <div class="bg-white p-6 rounded-2xl shadow border border-slate-200 space-y-4">
+      <div class="flex flex-wrap justify-between items-center border-b pb-3">
+        <h2 class="text-xl font-bold text-blue-900">Tanggal: <%= date %></h2>
+        <span class="font-bold <%= group.hasOverbudget ? 'text-red-600' : 'text-emerald-700' %>">
+          Total: Rp <%= group.total.toLocaleString('id-ID') %> / Limit Rp <%= Number(user.limit_budget_harian || 0).toLocaleString('id-ID') %>
+        </span>
+      </div>
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-blue-50 text-blue-900 text-sm">
+            <th class="p-3">Keterangan</th>
+            <th class="p-3">Kategori</th>
+            <th class="p-3">Nominal</th>
+            <th class="p-3">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% group.expenses.forEach(e => { %>
+            <tr class="border-b">
+              <td class="p-3 font-medium"><%= e.keterangan %></td>
+              <td class="p-3"><%= e.kategori %></td>
+              <td class="p-3 font-bold">Rp <%= Number(e.nominal).toLocaleString('id-ID') %></td>
+              <td class="p-3">
+                <% if (e.is_overbudget) { %>
+                  <span class="bg-red-100 text-red-700 text-xs font-bold px-3 py-1 rounded-full">Overbudget</span>
+                <% } else { %>
+                  <span class="bg-emerald-100 text-emerald-700 text-xs font-bold px-3 py-1 rounded-full">Aman</span>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% }) %>
+</div>

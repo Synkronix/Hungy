@@ -1,0 +1,117 @@
+<div class="space-y-6">
+    <div class="flex flex-wrap justify-between items-center gap-4">
+        <div>
+            <h2 class="text-2xl font-bold text-blue-900">Pencatatan Kalori Intake</h2>
+            <p class="text-sm text-slate-500">Tanggal aktif: <strong><%= today %></strong> (Otomatis reset tiap hari)</p>
+        </div>
+        <a href="/user/history/calories" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold px-4 py-2 rounded-lg text-sm">Lihat History Kalori &rarr;</a>
+    </div>
+
+    <div class="bg-white p-6 rounded-xl shadow-md border border-blue-100">
+        <div class="flex flex-wrap justify-between items-center mb-4 gap-2">
+            <h3 class="text-lg font-bold text-blue-900">Tambah Asupan Makanan (Bisa Banyak Sekaligus)</h3>
+            <div class="flex items-center gap-2 text-sm">
+                <span class="font-semibold text-slate-600">Tanggal Default:</span>
+                <input type="date" id="master-food-date" value="<%= today %>" onchange="document.querySelectorAll('.food-date').forEach(el => el.value = this.value)" class="border p-1.5 rounded-lg">
+            </div>
+        </div>
+
+        <form action="/user/food/batch" method="POST" class="space-y-4">
+            <div id="food-rows" class="space-y-3">
+                <div class="food-row grid grid-cols-1 md:grid-cols-6 gap-3 p-4 bg-slate-50 rounded-xl border border-slate-200">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal</label>
+                        <input type="date" name="items[0][tanggal]" value="<%= today %>" class="food-date w-full border p-2 rounded-lg bg-white" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Waktu Makan</label>
+                        <select name="items[0][waktu]" class="w-full border p-2 rounded-lg bg-white">
+                            <option>Sarapan</option>
+                            <option>Makan Siang</option>
+                            <option>Makan Malam</option>
+                            <option>Camilan</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih Dari Resep</label>
+                        <select name="items[0][recipeId]" class="w-full border p-2 rounded-lg bg-white">
+                            <option value="">-- Makanan Custom --</option>
+                            <% recipes.forEach(r => { %>
+                                <option value="<%= r.id %>"><%= r.nama_resep %> (<%= r.total_kalori %> kcal)</option>
+                            <% }) %>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Custom</label>
+                        <input type="text" name="items[0][customName]" placeholder="Kosongkan jika resep" class="w-full border p-2 rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Porsi</label>
+                        <input type="number" step="0.1" name="items[0][porsi]" value="1" class="w-full border p-2 rounded-lg" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Total Kalori (kcal)</label>
+                        <input type="number" name="items[0][kals]" placeholder="Otomatis jika resep" class="w-full border p-2 rounded-lg">
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap justify-between items-center gap-3 pt-2">
+                <button type="button" onclick="addFoodRow()" class="bg-sky-100 hover:bg-sky-200 text-blue-900 font-bold px-4 py-2 rounded-lg border border-sky-300 text-sm">
+                    + Tambah Baris Makanan
+                </button>
+                <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-2.5 rounded-lg shadow">
+                    Simpan Semua Makanan
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div class="bg-white p-6 rounded-xl shadow-md border border-blue-100 overflow-x-auto">
+        <h3 class="text-lg font-bold mb-4 text-blue-900">Riwayat Makan Hari Ini</h3>
+        <table class="w-full border-collapse">
+            <thead>
+                <tr class="bg-blue-50 text-blue-900 border-b">
+                    <th class="p-3 text-left">Waktu</th>
+                    <th class="p-3 text-left">Makanan</th>
+                    <th class="p-3 text-left">Porsi</th>
+                    <th class="p-3 text-left">Kalori</th>
+                    <th class="p-3 text-center">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% if (logs.length === 0) { %>
+                    <tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada makanan dicatat hari ini.</td></tr>
+                <% } %>
+                <% logs.forEach(l => { %>
+                    <tr class="border-b hover:bg-slate-50">
+                        <td class="p-3 font-semibold text-blue-800"><%= l.waktu_makan %></td>
+                        <td class="p-3"><%= (l.Recipe && l.Recipe.nama_resep) ? l.Recipe.nama_resep : (l.recipe && l.recipe.nama_resep ? l.recipe.nama_resep : l.nama_makanan_custom) %></td>
+                        <td class="p-3"><%= l.porsi %></td>
+                        <td class="p-3 font-bold"><%= l.total_kalori %> kcal</td>
+                        <td class="p-3 text-center">
+                            <a href="/user/food/delete/<%= l.id %>" onclick="return confirm('Hapus log makanan ini?')" class="text-red-600 hover:underline text-sm font-semibold">Hapus</a>
+                        </td>
+                    </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+  let foodIdx = 1;
+  function addFoodRow() {
+    const container = document.getElementById('food-rows');
+    const newRow = container.querySelector('.food-row').cloneNode(true);
+    const defaultDate = document.getElementById('master-food-date').value;
+    newRow.querySelectorAll('input, select').forEach(el => {
+      el.name = el.name.replace(/\[\d+\]/, `[${foodIdx}]`);
+      if (el.classList.contains('food-date')) el.value = defaultDate;
+      else if (el.tagName === 'INPUT') el.value = el.name.includes('porsi') ? '1' : '';
+      else if (el.tagName === 'SELECT') el.selectedIndex = 0;
+    });
+    container.appendChild(newRow);
+    foodIdx++;
+  }
+</script>

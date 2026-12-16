@@ -1,0 +1,87 @@
+<div class="space-y-6">
+    <div class="flex justify-between items-center">
+        <h2 class="text-2xl font-bold text-blue-900">Manajemen Budgeting Harian</h2>
+        <a href="/user/dashboard" class="text-blue-600 hover:underline">← Kembali ke Dashboard</a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white p-6 rounded-xl shadow-md border border-blue-100">
+            <span class="text-slate-500 text-sm">Limit Budget Harian</span>
+            <div class="text-2xl font-black text-blue-900">Rp <%= user.limit_budget_harian.toLocaleString('id-ID') %></div>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow-md border border-blue-100">
+            <span class="text-slate-500 text-sm">Total Pengeluaran Hari Ini</span>
+            <div class="text-2xl font-black text-blue-600">Rp <%= spent.toLocaleString('id-ID') %></div>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow-md border border-blue-100">
+            <span class="text-slate-500 text-sm">Sisa Budget</span>
+            <div class="text-2xl font-black <%= (user.limit_budget_harian - spent) < 0 ? 'text-red-500' : 'text-emerald-600' %>">
+                Rp <%= (user.limit_budget_harian - spent).toLocaleString('id-ID') %>
+            </div>
+        </div>
+    </div>
+
+    <% if (spent > user.limit_budget_harian) { %>
+        <div class="bg-red-50 border-l-4 border-red-500 p-4 rounded-r-xl">
+            <div class="flex">
+                <div class="ml-3">
+                    <p class="text-sm text-red-700 font-bold">
+                        Peringatan: Total pengeluaran Anda telah melebihi Limit Budget Harian (OVERBUDGET)!
+                    </p>
+                </div>
+            </div>
+        </div>
+    <% } %>
+
+    <div class="bg-white p-6 rounded-xl shadow-md border border-blue-100">
+        <h3 class="text-lg font-bold mb-4 text-blue-900">Tambah Pengeluaran Baru</h3>
+        <form action="/user/expense" method="POST" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Keterangan Pengeluaran</label>
+                <input type="text" name="ket" placeholder="Contoh: Beli Makan Siang" class="w-full border p-2 rounded-lg" required>
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Nominal (Rp)</label>
+                <input type="number" name="nominal" placeholder="Contoh: 25000" class="w-full border p-2 rounded-lg" required>
+            </div>
+            <div class="flex items-end">
+                <button class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 rounded-lg">Simpan Transaksi</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="bg-white p-6 rounded-xl shadow-md border border-blue-100">
+        <h3 class="text-lg font-bold mb-4 text-blue-900">Riwayat Pengeluaran Hari Ini</h3>
+        <table class="w-full border-collapse">
+            <thead>
+                <tr class="bg-blue-50 text-blue-900 border-b">
+                    <th class="p-3 text-left">Keterangan</th>
+                    <th class="p-3 text-left">Nominal</th>
+                    <th class="p-3 text-left">Status</th>
+                    <th class="p-3 text-center">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% if (expenses.length === 0) { %>
+                    <tr><td colspan="4" class="p-4 text-center text-slate-400">Belum ada pengeluaran dicatat hari ini.</td></tr>
+                <% } %>
+                <% expenses.forEach(e => { %>
+                    <tr class="border-b hover:bg-slate-50">
+                        <td class="p-3 font-medium"><%= e.keterangan %></td>
+                        <td class="p-3 font-bold text-slate-700">Rp <%= e.nominal.toLocaleString('id-ID') %></td>
+                        <td class="p-3">
+                            <span class="px-2 py-1 text-xs rounded-full <%= e.is_overbudget ? 'bg-red-100 text-red-600 font-bold' : 'bg-green-100 text-green-600' %>">
+                                <%= e.is_overbudget ? 'Overbudget' : 'Aman' %>
+                            </span>
+                        </td>
+                        <td class="p-3 text-center">
+                            <form action="/user/expense/delete/<%= e.id %>" method="POST" onsubmit="return confirm('Hapus pengeluaran ini?')">
+                                <button class="text-red-600 hover:underline text-sm font-semibold">Hapus</button>
+                            </form>
+                        </td>
+                    </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    </div>
+</div>

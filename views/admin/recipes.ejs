@@ -1,0 +1,23 @@
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="bg-white p-6 rounded shadow h-fit">
+        <h2 class="font-bold mb-4">Tambah Resep</h2>
+        <form action="/admin/recipes" method="POST" class="space-y-2">
+            <input type="text" name="nama" placeholder="Nama Resep" class="w-full border p-2 rounded" required>
+            <textarea name="desk" placeholder="Deskripsi" class="w-full border p-2 rounded"></textarea>
+            <input type="number" name="kal" placeholder="Kalori" class="w-full border p-2 rounded">
+            <input type="number" name="biaya" placeholder="Estimasi Biaya" class="w-full border p-2 rounded">
+            <textarea name="langkah" placeholder="Langkah-langkah (pisahkan baris)" class="w-full border p-2 rounded"></textarea>
+            <button class="w-full bg-green-500 text-white py-2 rounded">Simpan Resep</button>
+        </form>
+    </div>
+    <div class="col-span-2 space-y-4">
+        <% recipes.forEach(r => { %>
+            <div class="bg-white p-4 rounded shadow flex justify-between items-center">
+                <div>
+                    <h3 class="font-bold"><%= r.namaResep %></h3>
+                    <p class="text-sm"><%= r.kalori %> kcal | Rp <%= r.estimasiBiaya %></p>
+                </div>
+            </div>
+        <% }) %>
+    </div>
+</div>

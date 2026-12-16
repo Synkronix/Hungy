@@ -1,0 +1,11 @@
+<div class="bg-white p-6 rounded shadow">
+    <h2 class="font-bold mb-4">Daftar Pengguna</h2>
+    <table class="w-full border-collapse">
+        <thead class="bg-gray-100"><tr><th class="p-2 text-left">Nama</th><th class="p-2 text-left">Email</th><th class="p-2 text-left">Role</th></tr></thead>
+        <tbody>
+            <% users.forEach(u => { %>
+                <tr class="border-t"><td class="p-2"><%= u.nama %></td><td class="p-2"><%= u.email %></td><td class="p-2"><%= u.role %></td></tr>
+            <% }) %>
+        </tbody>
+    </table>
+</div>

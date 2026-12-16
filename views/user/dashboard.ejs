@@ -1,0 +1,103 @@
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="col-span-2 space-y-6">
+        <div class="bg-white p-6 rounded-xl shadow-md border border-blue-100">
+            <h2 class="text-xl font-bold mb-4 text-blue-900">Ringkasan Kalori Hari Ini</h2>
+            <div class="flex flex-col md:flex-row items-center gap-6">
+                <div style="width: 180px;"><canvas id="calChart"></canvas></div>
+                <div class="flex-1 space-y-2">
+                    <div class="flex justify-between border-b pb-2">
+                        <span class="text-slate-600">Target TDEE Harian:</span>
+                        <span class="font-bold text-blue-900"><%= Math.round(user.tdee) %> kcal</span>
+                    </div>
+                    <div class="flex justify-between border-b pb-2">
+                        <span class="text-slate-600">Total Kalori Masuk:</span>
+                        <span class="font-bold text-blue-600"><%= calIn %> kcal</span>
+                    </div>
+                    <div class="flex justify-between pb-2">
+                        <span class="text-slate-600">Sisa Kuota Kalori:</span>
+                        <span class="font-bold <%= (user.tdee - calIn) < 0 ? 'text-red-500' : 'text-emerald-600' %>">
+                            <%= Math.max(0, Math.round(user.tdee) - calIn) %> kcal
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigasi Cepat -->
+        <div class="bg-blue-800 text-white p-6 rounded-2xl shadow-md flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <h3 class="text-lg font-bold">Navigasi Cepat</h3>
+            <p class="text-sm text-blue-200">Kelola asupan, keuangan, dan rekomendasi resep</p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+            <a href="/user/food-intake" class="bg-white text-blue-900 hover:bg-blue-50 font-bold px-4 py-2.5 rounded-lg transition">
+            Kelola Kalori
+            </a>
+            <a href="/user/budgeting" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-4 py-2.5 rounded-lg transition">
+            Kelola Budget
+            </a>
+            <a href="/user/recipes" class="bg-amber-500 hover:bg-amber-600 text-white font-bold px-4 py-2.5 rounded-lg transition">
+            Rekomendasi Resep
+            </a>
+        </div>
+        </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-xl shadow-md border border-blue-100">
+        <h2 class="text-xl font-bold mb-4 text-blue-900">Profil & Target Fisik</h2>
+        <form action="/user/profile" method="POST" class="space-y-4">
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Berat Badan (kg)</label>
+                <input type="number" name="bb" value="<%= user.berat_badan %>" placeholder="Contoh: 65" class="w-full border border-slate-300 p-2 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" required>
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Tinggi Badan (cm)</label>
+                <input type="number" name="tb" value="<%= user.tinggi_badan %>" placeholder="Contoh: 170" class="w-full border border-slate-300 p-2 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" required>
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Usia (Tahun)</label>
+                <input type="number" name="usia" value="<%= user.usia %>" placeholder="Contoh: 22" class="w-full border border-slate-300 p-2 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" required>
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Jenis Kelamin</label>
+                <select name="jk" class="w-full border border-slate-300 p-2 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                    <option <%= user.jenis_kelamin === 'L' ? 'selected' : '' %> value="L">Laki-laki</option>
+                    <option <%= user.jenis_kelamin === 'P' ? 'selected' : '' %> value="P">Perempuan</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Tingkat Aktivitas</label>
+                <select name="aktivitas" class="w-full border border-slate-300 p-2 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                    <option value="1.2" <%= user.tingkat_aktivitas === 1.2 ? 'selected' : '' %>>Sangat Jarang Olahraga</option>
+                    <option value="1.375" <%= user.tingkat_aktivitas === 1.375 ? 'selected' : '' %>>Jarang (1-3x/minggu)</option>
+                    <option value="1.55" <%= user.tingkat_aktivitas === 1.55 ? 'selected' : '' %>>Cukup (3-5x/minggu)</option>
+                    <option value="1.725" <%= user.tingkat_aktivitas === 1.725 ? 'selected' : '' %>>Aktif (6-7x/minggu)</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Limit Budget Harian (Rp)</label>
+                <input type="number" name="budget" value="<%= user.limit_budget_harian %>" placeholder="Contoh: 50000" class="w-full border border-slate-300 p-2 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" required>
+            </div>
+            <button class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 rounded-lg transition">Simpan Target</button>
+        </form>
+        
+        <div class="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-lg space-y-1 text-sm">
+            <p class="text-blue-900"><strong>BMI:</strong> <%= user.bmi ? Number(user.bmi).toFixed(2) : 'Belum dihitung' %></p>
+            <p class="text-blue-900"><strong>BMR:</strong> <%= user.bmr ? Math.round(Number(user.bmr)) : 0 %> kcal</p>
+            <p class="text-blue-900"><strong>TDEE:</strong> <%= user.tdee ? Math.round(Number(user.tdee)) : 0 %> kcal</p>
+        </div>
+    </div>
+</div>
+
+<script>
+new Chart(document.getElementById('calChart'), {
+    type: 'doughnut',
+    data: {
+        labels: ['Kalori Terpakai', 'Sisa Kalori'],
+        datasets: [{
+            data: [<%= calIn %>, <%= Math.max(0, user.tdee - calIn) %>],
+            backgroundColor: ['#1d4ed8', '#bfdbfe']
+        }]
+    }
+});
+</script>

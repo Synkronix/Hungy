@@ -1,0 +1,38 @@
+<div class="max-w-xl mx-auto space-y-6">
+    <h2 class="text-2xl font-bold text-blue-900">Pengingat Jadwal Makan</h2>
+    
+    <div class="bg-white p-6 rounded-xl shadow-md border border-blue-100">
+        <h3 class="font-bold text-lg mb-4 text-blue-900">Tambah Reminder Baru</h3>
+        <form action="/user/reminders" method="POST" class="space-y-4">
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Label Jadwal Makan</label>
+                <input type="text" name="label" placeholder="Contoh: Makan Siang / Camilan Sore" class="w-full border p-2 rounded-lg" required>
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Jam Reminder (HH:mm)</label>
+                <input type="time" name="jam" class="w-full border p-2 rounded-lg" required>
+            </div>
+            <button class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 rounded-lg transition">Simpan Reminder</button>
+        </form>
+    </div>
+
+    <div class="bg-white p-6 rounded-xl shadow-md border border-blue-100">
+        <h3 class="font-bold text-lg mb-4 text-blue-900">Daftar Pengingat</h3>
+        <ul class="divide-y">
+            <% if (reminders.length === 0) { %>
+                <li class="py-3 text-center text-slate-400">Belum ada pengingat dibuat.</li>
+            <% } %>
+            <% reminders.forEach(r => { %>
+                <li class="py-3 flex justify-between items-center">
+                    <div>
+                        <span class="font-bold text-slate-800"><%= r.labelJadwal %></span>
+                        <span class="text-sm text-slate-500 block">Pukul <%= r.jam %> WIB</span>
+                    </div>
+                    <span class="px-3 py-1 rounded-full text-xs font-bold <%= r.aktif ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500' %>">
+                        <%= r.aktif ? 'Aktif' : 'Nonaktif' %>
+                    </span>
+                </li>
+            <% }) %>
+        </ul>
+    </div>
+</div>

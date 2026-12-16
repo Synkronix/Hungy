@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HUNGY - Royal Blue</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+    <nav class="bg-blue-900 text-white shadow-md sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+      <a href="/user/dashboard" class="text-2xl font-black tracking-wider text-sky-300">HUNGY</a>
+
+      <% if (typeof userId !== 'undefined' && userId) { %>
+        <% if (typeof userRole !== 'undefined' && userRole === 'admin') { %>
+          <div class="flex flex-wrap items-center gap-3 text-sm md:text-base font-semibold">
+            <a href="/admin" class="px-3 py-2 rounded-lg hover:bg-blue-800 transition">Admin Dash</a>
+            <a href="/admin/recipes" class="px-3 py-2 rounded-lg hover:bg-blue-800 transition">Kelola Resep</a>
+            <a href="/admin/ingredients" class="px-3 py-2 rounded-lg hover:bg-blue-800 transition">Kelola Bahan</a>
+            <a href="/admin/users" class="px-3 py-2 rounded-lg hover:bg-blue-800 transition">Kelola User</a>
+          </div>
+        <% } else { %>
+          <div class="flex flex-wrap items-center gap-2 md:gap-3 text-sm md:text-base font-semibold">
+            <a href="/user/dashboard" class="px-3 py-2 rounded-lg hover:bg-blue-800 transition">Dashboard</a>
+            <a href="/user/food-intake" class="px-3 py-2 rounded-lg hover:bg-blue-800 transition">Kalori Intake</a>
+            <a href="/user/budgeting" class="px-3 py-2 rounded-lg hover:bg-blue-800 transition">Budgeting</a>
+            <a href="/user/recipes" class="px-3 py-2 rounded-lg hover:bg-blue-800 transition">Resep</a>
+            <a href="/user/history/calories" class="px-3 py-2 rounded-lg hover:bg-blue-800 transition">History Kalori</a>
+            <a href="/user/history/budget" class="px-3 py-2 rounded-lg hover:bg-blue-800 transition">History Budget</a>
+            <a href="/user/reminders" class="px-3 py-2 rounded-lg hover:bg-blue-800 transition">Reminder</a>
+          </div>
+        <% } %>
+
+        <a href="/auth/logout" class="bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-2 rounded-full transition shadow">
+          Logout
+        </a>
+      <% } %>
+    </div>
+  </nav>
+    <main class="p-6 max-w-6xl mx-auto w-full flex-1">
+        <%- body %>
+    </main>
+    <footer class="bg-blue-950 text-blue-300 text-center py-4 text-sm mt-10">
+        &copy; 2026 HUNGY - Health & Budgeting Tracker
+    </footer>
+</body>
+</html>

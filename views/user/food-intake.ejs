@@ -90,7 +90,9 @@
                         <td class="p-3"><%= l.porsi %></td>
                         <td class="p-3 font-bold"><%= l.total_kalori %> kcal</td>
                         <td class="p-3 text-center">
-                            <a href="/user/food/delete/<%= l.id %>" onclick="return confirm('Hapus log makanan ini?')" class="text-red-600 hover:underline text-sm font-semibold">Hapus</a>
+                            <form action="/user/food/delete/<%= l.id %>" method="POST" style="display:inline;" onsubmit="return confirm('Hapus log makanan ini?')">
+                                <button class="text-red-600 hover:underline text-sm font-semibold">Hapus</button>
+                            </form>
                         </td>
                     </tr>
                 <% }) %>
@@ -111,7 +113,45 @@
       else if (el.tagName === 'INPUT') el.value = el.name.includes('porsi') ? '1' : '';
       else if (el.tagName === 'SELECT') el.selectedIndex = 0;
     });
+    attachRowLogic(newRow);
     container.appendChild(newRow);
     foodIdx++;
   }
+
+  function attachRowLogic(row) {
+    const recipeSelect = row.querySelector('[name*="recipeId"]');
+    const customInput = row.querySelector('[name*="customName"]');
+    const porsiInput = row.querySelector('[name*="porsi"]');
+    const kalsInput = row.querySelector('[name*="kals"]');
+
+    const recipes = <%- JSON.stringify(recipes) %>;
+
+    recipeSelect.addEventListener('change', function() {
+      if (this.value) {
+        customInput.disabled = true;
+        customInput.value = '';
+        const recipe = recipes.find(r => r.id == this.value);
+        if (recipe) {
+          const totalKals = recipe.total_kalori * (parseFloat(porsiInput.value) || 1);
+          kalsInput.value = totalKals;
+          kalsInput.readOnly = true;
+        }
+      } else {
+        customInput.disabled = false;
+        kalsInput.readOnly = false;
+        kalsInput.value = '';
+      }
+    });
+
+    porsiInput.addEventListener('input', function() {
+      if (recipeSelect.value) {
+        const recipe = recipes.find(r => r.id == recipeSelect.value);
+        if (recipe) {
+          kalsInput.value = recipe.total_kalori * (parseFloat(this.value) || 1);
+        }
+      }
+    });
+  }
+
+  document.querySelectorAll('.food-row').forEach(row => attachRowLogic(row));
 </script>

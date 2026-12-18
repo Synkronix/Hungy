@@ -6,9 +6,15 @@ const sequelize = require('./config/database');
 const expressLayouts = require('express-ejs-layouts');
 const path = require('path');
 const cron = require('node-cron');
+const helmet = require('helmet');
+const { rateLimit } = require('express-rate-limit');
 const { MealReminder, User } = require('./models');
 
 const app = express();
+
+app.use(helmet({
+    contentSecurityPolicy: false
+}));
 
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
@@ -21,12 +27,21 @@ app.use(express.json());
 
 const sessionStore = new SequelizeStore({ db: sequelize, tableName: 'sessions' });
 
+const authLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 10,
+    message: 'Terlalu banyak percobaan. Coba lagi dalam 15 menit.'
+});
+
+app.use('/auth/login', authLimiter);
+app.use('/auth/register', authLimiter);
+
 app.use(session({
     secret: process.env.SESSION_SECRET || 'hungy-secret-key',
     store: sessionStore,
     resave: false,
     saveUninitialized: false,
-    cookie: { maxAge: 1000 * 60 * 60 * 24 } // 1 day
+    cookie: { maxAge: 1000 * 60 * 60 * 24, httpOnly: true, sameSite: 'lax' }
 }));
 
 app.use((req, res, next) => {

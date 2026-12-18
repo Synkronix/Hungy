@@ -1,9 +1,21 @@
 <div class="max-w-xl mx-auto space-y-6">
     <h2 class="text-2xl font-bold text-blue-900">Pengingat Jadwal Makan</h2>
     
+    <% if (typeof alertReminder !== 'undefined' && alertReminder) { %>        <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl">
+            <div class="flex items-center">
+                <svg class="w-5 h-5 text-amber-600 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/>
+                </svg>
+                <p class="text-sm text-amber-800 font-bold">
+                    Pengingat: <%= alertReminder.labelJadwal %> pada pukul <%= alertReminder.jam %> WIB (dalam 30 menit!)
+                </p>
+            </div>
+        </div>
+    <% } %>
+    
     <div class="bg-white p-6 rounded-xl shadow-md border border-blue-100">
         <h3 class="font-bold text-lg mb-4 text-blue-900">Tambah Reminder Baru</h3>
-        <form action="/user/reminders" method="POST" class="space-y-4">
+        <form action="/user/reminder" method="POST" class="space-y-4">
             <div>
                 <label class="block text-sm font-semibold text-slate-700 mb-1">Label Jadwal Makan</label>
                 <input type="text" name="label" placeholder="Contoh: Makan Siang / Camilan Sore" class="w-full border p-2 rounded-lg" required>
@@ -28,9 +40,16 @@
                         <span class="font-bold text-slate-800"><%= r.labelJadwal %></span>
                         <span class="text-sm text-slate-500 block">Pukul <%= r.jam %> WIB</span>
                     </div>
-                    <span class="px-3 py-1 rounded-full text-xs font-bold <%= r.aktif ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500' %>">
-                        <%= r.aktif ? 'Aktif' : 'Nonaktif' %>
-                    </span>
+                    <div class="flex items-center gap-2">
+                        <form action="/user/reminder/<%= r.id %>/toggle" method="POST" style="display:inline;">
+                            <button class="px-3 py-1 rounded-full text-xs font-bold <%= r.aktif ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200' : 'bg-slate-100 text-slate-500 hover:bg-slate-200' %>">
+                                <%= r.aktif ? 'Aktif' : 'Nonaktif' %>
+                            </button>
+                        </form>
+                        <form action="/user/reminder/<%= r.id %>/delete" method="POST" style="display:inline;" onsubmit="return confirm('Hapus reminder ini?')">
+                            <button class="text-red-600 hover:underline text-sm font-semibold">Hapus</button>
+                        </form>
+                    </div>
                 </li>
             <% }) %>
         </ul>

@@ -9,13 +9,11 @@ router.post('/profile', userCtrl.updateProfile);
 router.get('/food-intake', userCtrl.getFoodIntake);
 router.post('/food', userCtrl.addFood);
 router.post('/food/batch', userCtrl.addFoodBatch);
-router.get('/food/delete/:id', userCtrl.deleteFood);
 router.post('/food/delete/:id', userCtrl.deleteFood);
 
 router.get('/budgeting', userCtrl.getBudgeting);
 router.post('/expense', userCtrl.addExpense);
 router.post('/expense/batch', userCtrl.addExpenseBatch);
-router.get('/expense/delete/:id', userCtrl.deleteExpense);
 router.post('/expense/delete/:id', userCtrl.deleteExpense);
 
 router.get('/recipes', userCtrl.getRecommendations);
@@ -27,5 +25,7 @@ router.get('/history/budget', userCtrl.getBudgetHistory);
 
 router.get('/reminders', userCtrl.getReminders);
 router.post('/reminder', userCtrl.addReminder);
+router.post('/reminder/:id/toggle', userCtrl.toggleReminder);
+router.post('/reminder/:id/delete', userCtrl.deleteReminder);
 
 module.exports = router;
